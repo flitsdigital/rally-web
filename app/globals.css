@@ -1,0 +1,347 @@
+@import "tailwindcss";
+
+/* ══════════════════════════════════════════════════════════════════════
+   Rally — design system. Desktop-clone van de iOS-app: pikzwart canvas,
+   grouped cards (#1C1C1E), haarlijn-scheidingen (0.5px wit@8%), SF Pro /
+   Inter, één lime-accent. Exacte tokens uit lib/ui.dart.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Tailwind v4 theme (de brief schreef v3 theme.extend — dit project is v4). */
+@theme {
+  --color-bg: #000000;
+  --color-card: #1c1c1e;
+  --color-card-hi: #2c2c2e;
+  --color-lime: #a3e635;
+  --color-lime-core: #d9f99d;
+  --color-start: #22c55e;
+  --color-checkpoint: #f59e0b;
+  --color-finish: #ef4444;
+  --color-danger: #ef4444;
+
+  --radius-card: 18px;
+  --radius-pill: 26px;
+  --radius-field: 14px;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    var(--font-inter), "Inter", system-ui, sans-serif;
+}
+
+:root {
+  /* Raw tokens voor custom CSS + inline styles. */
+  --bg: #000000;
+  --card: #1c1c1e;
+  --card-hi: #2c2c2e;
+  --separator: rgba(255, 255, 255, 0.08);
+  --text: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.55);
+  --text-tertiary: rgba(255, 255, 255, 0.3);
+  --lime: #a3e635;
+  --lime-core: #d9f99d;
+  --start: #22c55e;
+  --checkpoint: #f59e0b;
+  --finish: #ef4444;
+  --danger: #ef4444;
+  --blur-glass: 20px;
+
+  /* Motion (Emil Kowalski-curves). Openen ease-out, sluiten sneller. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Back-compat: oude tokennamen → nieuwe waarden. Zo ogen nog-niet-herbouwde
+     schermen (de editor) meteen goed. Verwijderen zodra alles gemigreerd is. */
+  --panel: var(--card);
+  --panel-2: var(--card-hi);
+  --border: var(--separator);
+  --text-2: var(--text-secondary);
+  --text-3: var(--text-tertiary);
+}
+
+html {
+  font-family: var(--font-ui);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+* {
+  box-sizing: border-box;
+}
+::selection {
+  background: var(--lime);
+  color: #000;
+}
+
+/* Dunne scrollbars. */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+/* ── Overlays: scrim + drawer + modal + popover ───────────────────────── */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out);
+}
+.scrim[data-open] {
+  opacity: 1;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 51;
+  width: min(440px, 100vw);
+  overflow-y: auto;
+  background: var(--bg);
+  border-left: 0.5px solid var(--separator);
+  transform: translateX(100%);
+  transition: transform 0.32s var(--ease-drawer);
+}
+.drawer[data-open] {
+  transform: translateX(0);
+}
+.drawer[data-closing] {
+  transition-duration: 0.22s;
+}
+
+.modal {
+  opacity: 0;
+  transform: scale(0.96);
+  transform-origin: center;
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+.modal[data-open] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.popover {
+  opacity: 0;
+  transform: scale(0.96);
+  transform-origin: var(--pop-origin, top right);
+  transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out);
+}
+.popover[data-open] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Frosted glass over de kaart (zoekbalk, HUD). */
+.glass {
+  background: rgba(20, 20, 22, 0.72);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+}
+
+/* Toast — zwevend, donker, rechtsonder in-schuiven. */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(28, 28, 30, 0.92);
+  backdrop-filter: blur(var(--blur-glass));
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  animation: toast-in 0.25s var(--ease-out);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Focus-ring op velden (lime). */
+.focus-ring:focus,
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.4);
+}
+
+/* Laad-skeleton. */
+.skeleton {
+  background: linear-gradient(90deg, var(--card) 25%, var(--card-hi) 37%, var(--card) 63%);
+  background-size: 400% 100%;
+  animation: skeleton 1.4s ease infinite;
+  border-radius: var(--radius-card);
+}
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .drawer,
+  .modal,
+  .popover,
+  .toast,
+  .skeleton {
+    transition-property: opacity !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* ══ Editor / Mapbox (nog niet gemigreerd — Fase B herstyle't dit) ═══════ */
+.mapboxgl-ctrl-attrib,
+.mapboxgl-ctrl-attrib a {
+  background: rgba(0, 0, 0, 0.4) !important;
+  color: var(--text-tertiary) !important;
+}
+.wp-marker {
+  width: 26px;
+  height: 31px;
+  cursor: grab;
+}
+.wp-marker:active {
+  cursor: grabbing;
+}
+.wp-pin {
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.08s;
+}
+.wp-pin > span {
+  transform: rotate(45deg);
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(0, 0, 0, 0.75);
+  line-height: 1;
+}
+.wp-marker.sel {
+  z-index: 5;
+}
+.wp-marker.sel .wp-pin {
+  box-shadow: 0 0 0 3px var(--lime), 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.wp-marker.hov .wp-pin {
+  box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.5), 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.an-marker {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--separator);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  cursor: grab;
+  transition: transform 0.08s;
+}
+.an-marker:active {
+  cursor: grabbing;
+}
+.an-marker.sel {
+  box-shadow: 0 0 0 3px var(--lime), 0 2px 8px rgba(0, 0, 0, 0.6);
+  z-index: 5;
+}
+.drag-handle {
+  cursor: grab;
+  color: var(--text-tertiary);
+  font-size: 14px;
+  line-height: 1;
+  padding: 3px 4px;
+  border-radius: 4px;
+  transition: color 0.1s ease, background 0.1s ease;
+}
+.drag-handle:hover {
+  color: var(--text);
+  background: var(--card);
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+.wp-row {
+  transition: opacity 0.12s ease, box-shadow 0.12s ease;
+}
+.wp-row.dragging {
+  opacity: 0.4;
+  box-shadow: 0 0 0 2px var(--lime);
+}
+.wp-popup .mapboxgl-popup-content {
+  background: var(--card);
+  border: 0.5px solid var(--separator);
+  border-radius: 10px;
+  padding: 8px 11px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.wp-popup .mapboxgl-popup-tip {
+  display: none;
+}
+.wp-pop {
+  position: relative;
+  padding-right: 14px;
+}
+.wp-pop-x {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.wp-pop-x:hover {
+  color: var(--text);
+}
+.wp-pop-t {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+.wp-pop-n {
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.wp-pop-c {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--lime);
+}
